@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: osm-scan-processor
+  namespace: faultiq-demo
+  labels:
+    criticality: P1
+    domain: cbse-osm
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: osm-scan-processor
+  template:
+    metadata:
+      labels:
+        app: osm-scan-processor
+    spec:
+      containers:
+        - name: scanner
+          image: hashicorp/http-echo:1.0
+          args: ["-text=osm-scan-processor healthy"]
+          ports:
+            - containerPort: 5678
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-gateway
+  namespace: faultiq-demo
+  labels:
+    criticality: P0
+    domain: ecommerce
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: payment-gateway
+  template:
+    metadata:
+      labels:
+        app: payment-gateway
+    spec:
+      containers:
+        - name: gateway
+          image: hashicorp/http-echo:1.0
+          args: ["-text=payment-gateway healthy"]
+          ports:
+            - containerPort: 5678

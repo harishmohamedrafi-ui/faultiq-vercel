@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: faultiq-postgres
+  namespace: faultiq-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: faultiq-postgres
+  template:
+    metadata:
+      labels:
+        app: faultiq-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          env:
+            - name: POSTGRES_USER
+              value: faultiq
+            - name: POSTGRES_PASSWORD
+              value: faultiq
+            - name: POSTGRES_DB
+              value: faultiq
+          ports:
+            - containerPort: 5432
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: faultiq-demo
+spec:
+  selector:
+    app: faultiq-postgres
+  ports:
+    - port: 5432
+      targetPort: 5432

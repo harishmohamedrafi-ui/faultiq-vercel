@@ -1,0 +1,21 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: faultiq-chaos-injector
+  namespace: faultiq-demo
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: inject-cbse-scan-fault
+          image: curlimages/curl:8.10.1
+          command:
+            - curl
+            - -X
+            - POST
+            - -H
+            - "Content-Type: application/json"
+            - -d
+            - '{"scenario_id":"cbse_scan_corruption"}'
+            - http://backend:8000/api/demo/inject-fault

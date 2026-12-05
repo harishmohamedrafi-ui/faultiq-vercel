@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: faultiq-executor
+  namespace: faultiq-demo
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: faultiq-allowlisted-executor
+  namespace: faultiq-demo
+rules:
+  # Restricted to namespace faultiq-demo; NO pods/exec, NO cluster-admin
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch", "delete"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "deployments/scale", "replicasets"]
+    verbs: ["get", "list", "watch", "patch", "update"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: faultiq-executor-binding
+  namespace: faultiq-demo
+subjects:
+  - kind: ServiceAccount
+    name: faultiq-executor
+    namespace: faultiq-demo
+roleRef:
+  kind: Role
+  name: faultiq-allowlisted-executor
+  apiGroup: rbac.authorization.k8s.io

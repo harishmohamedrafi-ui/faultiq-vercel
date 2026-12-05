@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: faultiq-frontend
+  namespace: faultiq-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: faultiq-frontend
+  template:
+    metadata:
+      labels:
+        app: faultiq-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: faultiq/frontend:latest
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: faultiq-frontend
+  namespace: faultiq-demo
+spec:
+  type: LoadBalancer
+  selector:
+    app: faultiq-frontend
+  ports:
+    - port: 80
+      targetPort: 80
